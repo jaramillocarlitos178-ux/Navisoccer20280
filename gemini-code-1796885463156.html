@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COPA NAVISOCCER 2028 | Torneo Navideño Nocturno de Fútbol y Microfútbol</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel, Oswald & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                        cinzel: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: '#090D16',
+                        midnight: '#0F172A',
+                        slateDark: '#1E293B',
+                        crimson: '#DC2626',
+                        crimsonDeep: '#991B1B',
+                        goldChampagne: '#F59E0B',
+                        goldLight: '#FDE68A',
+                        goldDark: '#B45309',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Regla universal válida de caja */
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Fondo base Negro Carbón Profundo y Azul Medianoche */
+        body {
+            background-color: #090D16;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(15, 23, 42, 0.95) 0%, #090D16 65%),
+                radial-gradient(circle at 85% 25%, rgba(220, 38, 38, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 15% 60%, rgba(245, 158, 11, 0.07) 0%, transparent 50%);
+            color: #F8FAFC;
+            overflow-x: hidden;
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Canvas de nieve visible sobre el fondo pero sin bloquear clics ni modales */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 35;
+        }
+
+        /* Luces navideñas cálidas tipo Bokeh desenfocado en el fondo */
+        .bokeh-container {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bokeh-light {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(22px);
+            opacity: 0.25;
+            animation: bokehPulse 7s ease-in-out infinite alternate;
+        }
+
+        @keyframes bokehPulse {
+            0% { transform: scale(0.92) translateY(0px); opacity: 0.16; }
+            100% { transform: scale(1.18) translateY(-16px); opacity: 0.34; }
+        }
+
+        /* Tiras / Guirnaldas de Luces Navideñas */
+        .string-lights-bar {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            width: 100%;
+            padding: 0 12px 10px;
+            pointer-events: none;
+            position: relative;
+            z-index: 30;
+            overflow: hidden;
+        }
+
+        .string-lights-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -4%;
+            right: -4%;
+            height: 10px;
+            border-bottom: 2px solid rgba(148, 163, 184, 0.38);
+            border-radius: 50%;
+        }
+
+        .bulb-socket {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 4px;
+            transform-origin: top center;
+            animation: bulbSwing 3.4s ease-in-out infinite alternate;
+        }
+
+        .bulb-socket:nth-child(even) {
+            margin-top: 9px;
+            animation-delay: -1.6s;
+        }
+
+        .bulb-cap {
+            width: 7px;
+            height: 5px;
+            background: #334155;
+            border-radius: 2px 2px 0 0;
+        }
+
+        .bulb-glass {
+            width: 11px;
+            height: 15px;
+            border-radius: 50% 50% 45% 45%;
+            margin-top: -1px;
+            transition: all 0.35s ease;
+        }
+
+        .bulb-red .bulb-glass {
+            background: #EF4444;
+            box-shadow: 0 0 12px #EF4444, 0 0 22px rgba(239, 68, 68, 0.75);
+            animation: glowRed 1.8s ease-in-out infinite alternate;
+        }
+
+        .bulb-gold .bulb-glass {
+            background: #FBBF24;
+            box-shadow: 0 0 12px #FBBF24, 0 0 22px rgba(251, 191, 36, 0.75);
+            animation: glowGold 2.1s ease-in-out infinite alternate;
+        }
+
+        .bulb-cyan .bulb-glass {
+            background: #38BDF8;
+            box-shadow: 0 0 12px #38BDF8, 0 0 22px rgba(56, 189, 248, 0.75);
+            animation: glowCyan 1.9s ease-in-out infinite alternate;
+        }
+
+        .bulb-warm .bulb-glass {
+            background: #FEF3C7;
+            box-shadow: 0 0 12px #FEF3C7, 0 0 22px rgba(254, 243, 199, 0.75);
+            animation: glowWarm 2.3s ease-in-out infinite alternate;
+        }
+
+        .lights-off .bulb-glass {
+            background: #334155 !important;
+            box-shadow: none !important;
+            animation: none !important;
+            opacity: 0.45;
+        }
+
+        .lights-off .bulb-socket {
+            animation: none !important;
+        }
+
+        @keyframes bulbSwing {
+            0% { transform: rotate(-4deg); }
+            100% { transform: rotate(4deg); }
+        }
+
+        @keyframes glowRed {
+            0% { opacity: 0.55; transform: scale(0.94); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        @keyframes glowGold {
+            0% { opacity: 0.6; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        @keyframes glowCyan {
+            0% { opacity: 0.55; transform: scale(0.94); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        @keyframes glowWarm {
+            0% { opacity: 0.65; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.06); }
+        }
+
+        /* Texto metálico dorado estilo trofeo Champions */
+        .gold-metallic-text {
+            background: linear-gradient(135deg, #FEF3C7 0%, #F59E0B 45%, #D97706 75%, #FDE68A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 24px rgba(245, 158, 11, 0.25);
+        }
+
+        /* Borde metálico dorado */
+        .gold-border-glow {
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.08), inset 0 1px 0 rgba(254, 243, 199, 0.15);
+        }
+
+        /* Tarjetas estilo cristal oscuro nocturno */
+        .gala-card {
+            background: linear-gradient(160deg, rgba(15, 23, 42, 0.92) 0%, rgba(9, 13, 22, 0.97) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(245, 158, 11, 0.24);
+            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.85);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gala-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(245, 158, 11, 0.65);
+            box-shadow: 0 25px 55px -12px rgba(0, 0, 0, 0.95), 0 0 30px rgba(245, 158, 11, 0.16);
+        }
+
+        /* Animación suave del trineo de Papá Noel y renos cruzando encima del título sin recuadro */
+        .sleigh-title-flight {
+            position: absolute;
+            top: -3.2rem;
+            left: -340px;
+            width: 310px;
+            height: 120px;
+            z-index: 30;
+            pointer-events: none;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            animation: sleighOverTitle 15s ease-in-out infinite;
+        }
+
+        @media (min-width: 640px) {
+            .sleigh-title-flight {
+                top: -4.4rem;
+                width: 410px;
+                height: 160px;
+            }
+        }
+
+        @keyframes sleighOverTitle {
+            0% {
+                transform: translateX(0) translateY(8px) rotate(-3deg) scale(0.95);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            50% {
+                transform: translateX(calc(50vw + 90px)) translateY(-8px) rotate(1deg) scale(1.03);
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(calc(100vw + 420px)) translateY(-14px) rotate(-2deg) scale(0.95);
+                opacity: 0;
+            }
+        }
+
+        /* Resplandor de reflectores del estadio */
+        .stadium-spotlight {
+            background: radial-gradient(ellipse at top, rgba(253, 230, 138, 0.14) 0%, rgba(220, 38, 38, 0.06) 45%, transparent 75%);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-crimson selection:text-white">
+
+    <!-- CANVAS DE NIEVE INTERACTIVO (#snow-canvas) -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- LUCES NAVIDEÑAS BOKEH DESENFOCADAS EN EL FONDO -->
+    <div class="bokeh-container" aria-hidden="true">
+        <div class="bokeh-light w-36 h-36 bg-amber-400 top-24 left-[8%]" style="animation-delay: 0s;"></div>
+        <div class="bokeh-light w-48 h-48 bg-red-600 top-48 right-[10%]" style="animation-delay: 1.5s;"></div>
+        <div class="bokeh-light w-28 h-28 bg-amber-300 top-[45%] left-[18%]" style="animation-delay: 3s;"></div>
+        <div class="bokeh-light w-56 h-56 bg-red-700 bottom-32 left-[6%]" style="animation-delay: 2s;"></div>
+        <div class="bokeh-light w-40 h-40 bg-amber-500 bottom-20 right-[15%]" style="animation-delay: 4s;"></div>
+    </div>
+
+    <!-- BARRA DE NAVEGACIÓN NOCTURNA DE GALA -->
+    <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-xl border-b border-amber-500/20 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2">
+            <!-- Emblema Oficial (Slot 1: Balón Golty Latir) -->
+            <a href="#" class="flex items-center gap-3 group shrink-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-midnight via-slateDark to-obsidian border border-amber-400/50 flex items-center justify-center shadow-lg shadow-amber-500/10 group-hover:border-amber-400 transition-all overflow-hidden p-1">
+                    <img
+                        data-slot="balonGolty"
+                        alt="Balón Golty Latir Copa Navisoccer 2028"
+                        class="w-full h-full object-contain rounded-lg"
+                    >
+                </div>
+                <div>
+                    <span class="text-[10px] font-bold tracking-[0.22em] text-amber-400 uppercase block leading-none mb-1">Edición Nocturna de Gala</span>
+                    <span class="font-display font-bold text-lg sm:text-2xl tracking-wider text-white block leading-none">
+                        COPA NAVI<span class="gold-metallic-text">SOCCER</span> <span class="text-crimson font-extrabold">2028</span>
+                    </span>
+                </div>
+            </a>
+
+            <!-- Enlaces Desktop -->
+            <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-300">
+                <a href="#categorias" class="hover:text-amber-400 transition-colors tracking-wide">Categorías</a>
+                <a href="#costos" class="hover:text-amber-400 transition-colors tracking-wide">Inscripción y Pago</a>
+                <a href="#inscripcion" class="hover:text-amber-400 transition-colors tracking-wide">Registrar Equipo</a>
+                <a href="#equipos-registrados" class="hover:text-amber-400 transition-colors flex items-center gap-2 tracking-wide">
+                    Equipos Inscritos
+                    <span id="nav-badge-count" class="bg-crimson text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-amber-400/40 shadow-sm">0</span>
+                </a>
+            </nav>
+
+            <!-- Controles Derecha: Nieve, Luces Navideñas y Separar Cupo -->
+            <div class="flex items-center gap-2">
+                <button id="toggle-snow-btn" type="button" title="Activar o pausar nieve" class="px-3 py-2 rounded-xl bg-midnight hover:bg-slateDark text-sky-300 border border-sky-400/35 transition-all text-xs font-bold flex items-center gap-1.5" aria-pressed="true">
+                    <i class="fa-regular fa-snowflake text-sm"></i>
+                    <span id="snow-label" class="hidden sm:inline">Nieve: ON</span>
+                </button>
+
+                <button id="toggle-lights-btn" type="button" title="Encender o apagar tiras de luces navideñas" class="px-3 py-2 rounded-xl bg-midnight hover:bg-slateDark text-amber-300 border border-amber-400/35 transition-all text-xs font-bold flex items-center gap-1.5" aria-pressed="true">
+                    <i class="fa-solid fa-lights-holiday text-sm"></i>
+                    <span id="lights-label" class="hidden sm:inline">Luces: ON</span>
+                </button>
+
+                <a href="#inscripcion" class="bg-gradient-to-r from-crimson via-red-600 to-crimsonDeep hover:from-red-500 hover:to-crimson text-white font-display font-bold uppercase tracking-wider text-xs sm:text-sm px-4 py-2 rounded-xl border border-amber-400/50 shadow-lg shadow-red-950/60 transition-all transform hover:scale-105 whitespace-nowrap">
+                    Separar Cupo
+                </a>
+            </div>
+        </div>
+
+        <!-- TIRA DE LUCES NAVIDEÑAS BAJO LA BARRA DE NAVEGACIÓN -->
+        <div class="string-lights-bar lights-target" data-bulbs="28" aria-hidden="true"></div>
+    </header>
+
+    <!-- SECCIÓN HERO CINEMATOGRÁFICA -->
+    <section class="relative min-h-[90vh] flex items-center justify-center overflow-hidden border-b border-amber-500/20">
+        <!-- Slot 7: Fondo principal del Hero -->
+        <img
+            data-slot="fondoHero"
+            alt="Estadio iluminado bajo la nieve nocturna - Copa Navisoccer 2028"
+            class="absolute inset-0 w-full h-full object-cover object-center opacity-35 scale-105"
+        >
+
+        <!-- CAPAS DE ILUMINACIÓN NOCTURNA DE CHAMPIONS Y REFLECTORES -->
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/80 via-midnight/75 to-obsidian"></div>
+        <div class="absolute inset-0 stadium-spotlight"></div>
+
+        <!-- LUNA LLENA INVERNAL -->
+        <div class="absolute top-12 right-[12%] w-36 h-36 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br from-amber-100 via-amber-200/80 to-amber-500/30 blur-[1px] opacity-25 pointer-events-none shadow-[0_0_90px_rgba(253,230,138,0.4)]" aria-hidden="true"></div>
+
+        <!-- CONTENIDO PRINCIPAL DEL HERO -->
+        <div class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 text-center">
+            <!-- Cintillo Oficial Dorado y Carmesí -->
+            <div class="inline-flex items-center gap-3 bg-midnight/90 backdrop-blur-md border border-amber-400/40 rounded-full px-5 py-2 mb-8 shadow-xl">
+                <span class="w-2 h-2 rounded-full bg-crimson animate-ping"></span>
+                <span class="text-xs sm:text-sm font-bold text-amber-300 uppercase tracking-[0.2em]">Inscripciones Oficiales Abiertas</span>
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            </div>
+
+            <!-- Título Principal con Trineo Animado SIN CUADRO (Slot 2: Papá Noel en trineo con renos) -->
+            <div class="relative inline-block mb-6">
+                <div class="sleigh-title-flight" aria-hidden="true">
+                    <img
+                        data-slot="trineoRenos"
+                        alt="Papá Noel en trineo con renos sobre el título"
+                        class="w-full h-full object-contain bg-transparent border-0 shadow-none rounded-none drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)]"
+                    >
+                </div>
+
+                <h1 class="font-cinzel font-black text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight text-white leading-none relative z-20">
+                    <span class="block font-display text-lg sm:text-2xl md:text-3xl text-amber-400/90 tracking-[0.35em] mb-3 font-bold uppercase">
+                        Torneo Navideño de Élite
+                    </span>
+                    COPA <span class="gold-metallic-text">NAVISOCCER</span>
+                    <span class="block sm:inline text-crimson drop-shadow-[0_4px_20px_rgba(220,38,38,0.5)]"> 2028</span>
+                </h1>
+            </div>
+
+            <p class="max-w-2xl mx-auto text-base sm:text-xl text-slate-300 font-light leading-relaxed mb-9">
+                Vive la intensidad de las noches de copa en diciembre. Compite en <strong class="text-white font-semibold">Fútbol</strong>, <strong class="text-amber-300 font-semibold">Microfútbol Masculino</strong> y <strong class="text-white font-semibold">Microfútbol Femenino</strong> bajo las luces del estadio.
+            </p>
+
+            <!-- Composición Visual Central SIN FONDO DE CUADRO: Balón Golty Latir (Slot 1) + Información de Inscripción -->
+            <div class="max-w-3xl mx-auto bg-transparent mb-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-4 text-left">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-2xl bg-transparent p-1 flex items-center justify-center overflow-hidden">
+                        <img
+                            data-slot="balonGolty"
+                            alt="Balón oficial Golty Latir"
+                            class="w-full h-full object-contain rounded-xl drop-shadow-[0_8px_16px_rgba(0,0,0,0.85)]"
+                        >
+                    </div>
+                    <div>
+                        <span class="inline-block bg-crimson/20 border border-crimson text-red-300 font-bold px-3 py-0.5 rounded-md text-xs uppercase tracking-wider mb-1">
+                            Pre-Inscripción Web Sin Costo
+                        </span>
+                        <p class="text-white text-sm sm:text-base font-medium leading-snug">
+                            Valor de inscripción: <strong class="gold-metallic-text text-xl sm:text-2xl font-extrabold">$100.000</strong>
+                            <span class="block text-xs sm:text-sm text-slate-300 mt-0.5">Se cancela únicamente cuando empiece el torneo.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <a href="#inscripcion" class="w-full md:w-auto shrink-0 px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-300 text-obsidian font-display font-bold text-sm sm:text-base uppercase tracking-wider shadow-lg shadow-amber-500/25 transition-all transform hover:scale-105 text-center">
+                    Inscribir Equipo
+                </a>
+            </div>
+
+            <!-- Botones Principales Hero -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#inscripcion" class="w-full sm:w-auto px-9 py-4 rounded-xl bg-gradient-to-r from-crimson via-red-600 to-crimsonDeep hover:from-red-500 hover:to-crimson text-white font-display font-bold text-base sm:text-lg tracking-wider uppercase border border-amber-400/50 shadow-2xl shadow-red-950/80 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3">
+                    <img data-slot="balonGolty" alt="Balón Golty Latir" class="w-6 h-6 rounded-full object-cover border border-amber-300/70">
+                    Registrar Mi Equipo Ahora
+                </a>
+                <a href="#categorias" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-midnight/85 hover:bg-slateDark border border-amber-500/35 text-amber-200 font-semibold text-base sm:text-lg transition-all flex items-center justify-center gap-2.5 backdrop-blur-md">
+                    <img data-slot="trofeoCopa" alt="Trofeo Copa Navisoccer" class="w-6 h-6 rounded-md object-cover border border-amber-400/60">
+                    Explorar Categorías
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- TIRA DE LUCES NAVIDEÑAS ENTRE HERO Y CATEGORÍAS -->
+    <div class="string-lights-bar lights-target max-w-7xl mx-auto" data-bulbs="24" aria-hidden="true"></div>
+
+    <!-- ZONA DE CATEGORÍAS Y COSTOS (Slot 8: Fondo ambiental #2) -->
+    <div class="relative overflow-hidden">
+        <img
+            data-slot="fondoSeccion2"
+            alt="Fondo decorativo de categorías y costos"
+            class="absolute inset-0 w-full h-full object-cover object-center opacity-20 pointer-events-none select-none"
+        >
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/85 via-midnight/80 to-obsidian/90 pointer-events-none"></div>
+
+        <!-- SECCIÓN DE CATEGORÍAS DEL TORNEO -->
+        <section id="categorias" class="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10">
+            <div class="text-center mb-16">
+                <span class="text-amber-400 font-bold tracking-[0.25em] uppercase text-xs sm:text-sm block mb-2">
+                    Modalidades Oficiales
+                </span>
+                <h2 class="font-cinzel font-black text-3xl sm:text-5xl text-white">
+                    Categorías en <span class="gold-metallic-text">Competencia</span>
+                </h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-transparent via-crimson to-transparent mx-auto mt-4"></div>
+                <p class="text-slate-300 max-w-2xl mx-auto mt-4 text-sm sm:text-base">
+                    Tres divisiones diseñadas con estándar profesional para que el talento masculino y femenino brille en la <strong class="text-white">COPA NAVISOCCER 2028</strong>.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+                <!-- CATEGORÍA 1: FÚTBOL (Slot 3) -->
+                <div class="gala-card rounded-2xl overflow-hidden flex flex-col">
+                    <div class="relative h-60 overflow-hidden">
+                        <img
+                            data-slot="categoriaFutbol"
+                            alt="Categoría Fútbol 11 vs 11"
+                            class="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent"></div>
+                        <span class="absolute top-4 left-4 bg-obsidian/90 text-amber-300 border border-amber-400/40 text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-lg backdrop-blur-md">
+                            Cancha Grande
+                        </span>
+                        <div class="absolute bottom-3 right-4 w-11 h-11 rounded-xl bg-obsidian/90 border border-amber-400/50 p-1 flex items-center justify-center shadow-lg">
+                            <img data-slot="balonGolty" alt="Balón Fútbol" class="w-full h-full object-contain rounded-lg">
+                        </div>
+                    </div>
+                    <div class="p-7 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-2">Fútbol</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-5">
+                                La gloria del fútbol tradicional 11 vs 11. Reúne a tu plantilla, despliega tu táctica y disputa el trofeo mayor de diciembre.
+                            </p>
+                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200 mb-7 border-t border-slate-800 pt-4">
+                                <li class="flex items-center gap-2.5"><img data-slot="balonGolty" alt="Balón" class="w-4 h-4 rounded-full object-cover shrink-0"> Mínimo 11 - Máximo 18 jugadores inscritos</li>
+                                <li class="flex items-center gap-2.5"><img data-slot="balonGolty" alt="Balón" class="w-4 h-4 rounded-full object-cover shrink-0"> Fase de grupos y llaves de eliminación directa</li>
+                                <li class="flex items-center gap-2.5"><img data-slot="trofeoCopa" alt="Trofeo" class="w-4 h-4 rounded object-cover shrink-0"> Trofeo dorado de campeón y premiación</li>
+                            </ul>
+                        </div>
+                        <button type="button" onclick="seleccionarCategoria('Fútbol')" class="w-full py-3.5 rounded-xl bg-slateDark hover:bg-crimson text-white font-display font-bold uppercase tracking-wider text-sm transition-all border border-amber-500/30 hover:border-amber-400">
+                            Inscribir Equipo <i class="fa-solid fa-arrow-right ml-1.5 text-amber-300"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CATEGORÍA 2: MICROFÚTBOL MASCULINO (Slot 4) -->
+                <div class="gala-card rounded-2xl overflow-hidden flex flex-col relative ring-1 ring-amber-400/60">
+                    <div class="absolute top-4 right-4 z-10 bg-gradient-to-r from-crimson to-red-700 text-white border border-amber-300/50 text-[11px] font-extrabold px-3 py-1 rounded-lg shadow-lg uppercase tracking-wider">
+                        Categoría Estelar
+                    </div>
+                    <div class="relative h-60 overflow-hidden">
+                        <img
+                            data-slot="categoriaMicroMasc"
+                            alt="Microfútbol Masculino"
+                            class="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent"></div>
+                        <span class="absolute top-4 left-4 bg-obsidian/90 text-amber-300 border border-amber-400/40 text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-lg backdrop-blur-md">
+                            Alta Velocidad
+                        </span>
+                        <div class="absolute bottom-3 right-4 w-11 h-11 rounded-xl bg-obsidian/90 border border-amber-400/50 p-1 flex items-center justify-center shadow-lg">
+                            <img data-slot="balonGolty" alt="Balón Microfútbol" class="w-full h-full object-contain rounded-lg">
+                        </div>
+                    </div>
+                    <div class="p-7 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-2">Microfútbol Masculino</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-5">
+                                Intensidad máxima, técnica en espacio reducido y definiciones de infarto en las noches navideñas de la <strong class="text-slate-100">COPA NAVISOCCER 2028</strong>.
+                            </p>
+                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200 mb-7 border-t border-slate-800 pt-4">
+                                <li class="flex items-center gap-2.5"><img data-slot="balonGolty" alt="Balón" class="w-4 h-4 rounded-full object-cover shrink-0"> 5 en cancha (Máximo 10 jugadores por planilla)</li>
+                                <li class="flex items-center gap-2.5"><img data-slot="balonGolty" alt="Balón" class="w-4 h-4 rounded-full object-cover shrink-0"> Arbitraje oficial y cronometraje profesional</li>
+                                <li class="flex items-center gap-2.5"><img data-slot="trofeoCopa" alt="Trofeo" class="w-4 h-4 rounded object-cover shrink-0"> Reconocimiento a Goleador y Valla Menos Vencida</li>
+                            </ul>
+                        </div>
+                        <button type="button" onclick="seleccionarCategoria('Microfútbol Masculino')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-crimson to-crimsonDeep hover:from-red-500 hover:to-crimson text-white font-display font-bold uppercase tracking-wider text-sm transition-all border border-amber-400/50 shadow-lg shadow-red-950/60">
+                            Inscribir Equipo <i class="fa-solid fa-arrow-right ml-1.5 text-amber-200"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CATEGORÍA 3: MICROFÚTBOL FEMENINO (Slot 5) -->
+                <div class="gala-card rounded-2xl overflow-hidden flex flex-col">
+                    <div class="relative h-60 overflow-hidden">
+                        <img
+                            data-slot="categoriaMicroFem"
+                            alt="Microfútbol Femenino"
+                            class="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent"></div>
+                        <span class="absolute top-4 left-4 bg-obsidian/90 text-amber-300 border border-amber-400/40 text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-lg backdrop-blur-md">
+                            División Femenina
+                        </span>
+                        <div class="absolute bottom-3 right-4 w-11 h-11 rounded-xl bg-obsidian/90 border border-amber-400/50 p-1 flex items-center justify-center shadow-lg">
+                            <img data-slot="trofeoCopa" alt="Trofeo Femenino" class="w-full h-full object-cover rounded-lg">
+                        </div>
+                    </div>
+                    <div class="p-7 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-2">Microfútbol Femenino</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-5">
+                                Jerarquía, precisión y competitividad femenina al más alto nivel. Un espacio organizado y exclusivo para las protagonistas del balón.
+                            </p>
+                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200 mb-7 border-t border-slate-800 pt-4">
+                                <li class="flex items-center gap-2.5"><img data-slot="balonGolty" alt="Balón" class="w-4 h-4 rounded-full object-cover shrink-0"> 5 en cancha (Máximo 10 jugadoras inscritas)</li>
+                                <li class="flex items-center gap-2.5"><img data-slot="balonGolty" alt="Balón" class="w-4 h-4 rounded-full object-cover shrink-0"> Programación nocturna y de fin de semana</li>
+                                <li class="flex items-center gap-2.5"><img data-slot="trofeoCopa" alt="Trofeo" class="w-4 h-4 rounded object-cover shrink-0"> Trofeo dorado, medallería y premios especiales</li>
+                            </ul>
+                        </div>
+                        <button type="button" onclick="seleccionarCategoria('Microfútbol Femenino')" class="w-full py-3.5 rounded-xl bg-slateDark hover:bg-crimson text-white font-display font-bold uppercase tracking-wider text-sm transition-all border border-amber-500/30 hover:border-amber-400">
+                            Inscribir Equipo <i class="fa-solid fa-arrow-right ml-1.5 text-amber-300"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- BANNER DESTACADO DE CONDICIONES DE INSCRIPCIÓN Y PAGO ($100.000 COP) -->
+        <section id="costos" class="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto relative z-10">
+            <div class="bg-gradient-to-br from-midnight/95 via-[#131C31]/95 to-obsidian/95 rounded-3xl p-8 sm:p-12 gold-border-glow shadow-2xl relative overflow-hidden backdrop-blur-md">
+                <div class="absolute -top-24 -right-24 w-72 h-72 bg-crimson/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2.5 bg-amber-500/15 border border-amber-400/40 text-amber-300 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest">
+                            <img data-slot="trofeoCopa" alt="Trofeo" class="w-5 h-5 rounded object-cover"> Condiciones Oficiales de Participación
+                        </div>
+                        <h2 class="font-cinzel font-black text-3xl sm:text-4xl text-white leading-tight">
+                            Separa tu cupo hoy mismo <span class="gold-metallic-text">sin adelantos</span>
+                        </h2>
+                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                            En la <strong class="text-white">COPA NAVISOCCER 2028</strong> facilitamos el ingreso de tu club: la <strong class="text-amber-300">pre-inscripción web es totalmente gratuita</strong> para garantizar tu plaza en el sorteo oficial.
+                        </p>
+                        <div class="bg-obsidian/85 border-l-4 border-crimson p-5 rounded-r-2xl border-y border-r border-slate-800">
+                            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                                <strong class="text-amber-400 uppercase tracking-wide block mb-1">Compromiso de Pago:</strong>
+                                El valor de la inscripción es de <strong class="text-white font-extrabold">$100.000 COP</strong> por equipo y se cancela únicamente <strong class="text-amber-300 underline">cuando empiece el torneo</strong> (durante el congresillo técnico o antes del pitazo inicial de la primera fecha).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <div class="bg-gradient-to-b from-slateDark/95 to-obsidian rounded-2xl p-8 text-center border border-amber-400/60 shadow-[0_0_40px_rgba(245,158,11,0.15)] relative">
+                            <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-obsidian text-[11px] font-black uppercase tracking-[0.2em] px-4 py-1 rounded-full shadow-md whitespace-nowrap">
+                                Inversión Única por Equipo
+                            </span>
+                            <div class="w-16 h-16 mx-auto mt-3 mb-2 rounded-2xl bg-obsidian/90 border border-amber-400/50 p-1 overflow-hidden shadow-md">
+                                <img data-slot="trofeoCopa" alt="Trofeo Copa Navisoccer 2028" class="w-full h-full object-cover rounded-xl">
+                            </div>
+                            <div class="mt-1 mb-5">
+                                <span class="font-display font-bold text-5xl sm:text-6xl gold-metallic-text tracking-tight">$100.000</span>
+                                <span class="block text-xs font-bold text-amber-300/80 uppercase tracking-widest mt-1">Pesos Colombianos (COP)</span>
+                            </div>
+                            <div class="border-t border-slate-800 pt-5 pb-6 space-y-3 text-left text-sm text-slate-300">
+                                <p class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-amber-400"></i> <span>Registro web hoy: <strong class="text-white">$0 COP (Gratis)</strong></span></p>
+                                <p class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-amber-400"></i> <span>Pago de $100.000: <strong class="text-amber-300">Al iniciar el torneo</strong></span></p>
+                                <p class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-amber-400"></i> <span>Válido para las 3 categorías oficiales</span></p>
+                            </div>
+                            <a href="#inscripcion" class="block w-full py-4 rounded-xl bg-gradient-to-r from-crimson via-red-600 to-crimsonDeep hover:from-red-500 hover:to-crimson text-white font-display font-bold text-sm uppercase tracking-widest border border-amber-400/50 shadow-lg transition-all">
+                                Asegurar Mi Cupo
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- TIRA DE LUCES NAVIDEÑAS ENTRE COSTOS E INSCRIPCIÓN -->
+    <div class="string-lights-bar lights-target max-w-7xl mx-auto" data-bulbs="24" aria-hidden="true"></div>
+
+    <!-- ZONA DE FORMULARIO Y TABLA DE EQUIPOS (Slot 9: Fondo ambiental #3) -->
+    <div class="relative overflow-hidden">
+        <img
+            data-slot="fondoSeccion3"
+            alt="Fondo decorativo de pre-inscripción y equipos"
+            class="absolute inset-0 w-full h-full object-cover object-center opacity-20 pointer-events-none select-none"
+        >
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/85 via-midnight/80 to-obsidian/95 pointer-events-none"></div>
+
+        <!-- SECCIÓN FORMULARIO DE PRE-INSCRIPCIÓN -->
+        <section id="inscripcion" class="py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto relative z-10">
+            <div class="text-center mb-12">
+                <span class="text-amber-400 font-bold tracking-[0.25em] uppercase text-xs sm:text-sm block mb-2">
+                    Planilla Digital Oficial
+                </span>
+                <h2 class="font-cinzel font-black text-3xl sm:text-5xl text-white">
+                    Pre-Inscribe tu <span class="gold-metallic-text">Equipo</span>
+                </h2>
+                <p class="text-slate-300 mt-3 text-sm sm:text-base">
+                    Completa los datos oficiales. Tu equipo quedará publicado de inmediato en la tabla de inscritos de la <strong class="text-white">COPA NAVISOCCER 2028</strong>.
+                </p>
+            </div>
+
+            <div class="gala-card rounded-3xl p-7 sm:p-11 border border-amber-400/35">
+                <form id="registro-form" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label for="nombreEquipo" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
+                                <img data-slot="balonGolty" alt="Balón" class="w-4 h-4 rounded-full object-cover inline-block mr-1.5 align-middle"> Nombre del Equipo *
+                            </label>
+                            <input type="text" id="nombreEquipo" required placeholder="Ej: Real Madrid Navideño FC"
+                                class="w-full px-4 py-3.5 rounded-xl bg-obsidian/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all">
+                        </div>
+
+                        <div>
+                            <label for="categoriaEquipo" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
+                                <img data-slot="trofeoCopa" alt="Trofeo" class="w-4 h-4 rounded object-cover inline-block mr-1.5 align-middle"> Categoría *
+                            </label>
+                            <select id="categoriaEquipo" required
+                                class="w-full px-4 py-3.5 rounded-xl bg-obsidian/90 border border-slate-700 text-white focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all">
+                                <option value="" disabled selected>Selecciona la categoría...</option>
+                                <option value="Fútbol">Fútbol (11 vs 11)</option>
+                                <option value="Microfútbol Masculino">Microfútbol Masculino</option>
+                                <option value="Microfútbol Femenino">Microfútbol Femenino</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label for="nombreCapitan" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
+                                <i class="fa-solid fa-user-tie text-crimson mr-1.5"></i> Capitán / Delegado *
+                            </label>
+                            <input type="text" id="nombreCapitan" required placeholder="Nombre completo del responsable"
+                                class="w-full px-4 py-3.5 rounded-xl bg-obsidian/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all">
+                        </div>
+
+                        <div>
+                            <label for="telefonoEquipo" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
+                                <i class="fa-brands fa-whatsapp text-amber-400 mr-1.5"></i> Teléfono / WhatsApp *
+                            </label>
+                            <input type="tel" id="telefonoEquipo" required placeholder="Ej: 300 123 4567"
+                                class="w-full px-4 py-3.5 rounded-xl bg-obsidian/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="origenEquipo" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
+                            <i class="fa-solid fa-location-dot text-crimson mr-1.5"></i> Ciudad o Barrio *
+                        </label>
+                        <input type="text" id="origenEquipo" required placeholder="Ej: Barrio San José / Ciudad"
+                            class="w-full px-4 py-3.5 rounded-xl bg-obsidian/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all">
+                    </div>
+
+                    <div class="bg-midnight/90 border border-amber-500/25 rounded-2xl p-4 flex items-start gap-3.5">
+                        <input type="checkbox" id="aceptoCondiciones" required class="mt-1 w-5 h-5 accent-crimson rounded cursor-pointer">
+                        <label for="aceptoCondiciones" class="text-xs sm:text-sm text-slate-300 cursor-pointer leading-relaxed">
+                            Confirmo la pre-inscripción gratuita de mi equipo en la <strong class="text-white">COPA NAVISOCCER 2028</strong> y acepto el compromiso de cancelar los <strong class="text-amber-300">$100.000 COP</strong> únicamente <strong class="text-white">cuando empiece el torneo</strong>.
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-crimson via-red-600 to-crimsonDeep hover:from-red-500 hover:to-crimson text-white font-display font-bold text-base sm:text-lg uppercase tracking-widest border border-amber-400/60 shadow-2xl shadow-red-950/70 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-3">
+                        <img data-slot="balonGolty" alt="Balón" class="w-6 h-6 rounded-full object-cover border border-amber-300/70">
+                        Confirmar Pre-Inscripción Oficial
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- SECCIÓN TABLA EN TIEMPO REAL: EQUIPOS PRE-INSCRITOS -->
+        <section id="equipos-registrados" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div>
+                    <span class="text-amber-400 font-bold tracking-[0.25em] uppercase text-xs sm:text-sm block mb-1">
+                        Clasificación Oficial
+                    </span>
+                    <h2 class="font-cinzel font-black text-3xl sm:text-4xl text-white">
+                        Equipos <span class="gold-metallic-text">Pre-Inscritos</span>
+                    </h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="filtrarEquipos('Todas')" class="filtro-btn active px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-crimson text-white border border-amber-400/50 shadow-md transition-all" data-cat="Todas">
+                        Todas (<span id="count-todas">0</span>)
+                    </button>
+                    <button type="button" onclick="filtrarEquipos('Fútbol')" class="filtro-btn px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-midnight text-slate-300 border border-slate-700 hover:border-amber-400/50 transition-all" data-cat="Fútbol">
+                        Fútbol (<span id="count-futbol">0</span>)
+                    </button>
+                    <button type="button" onclick="filtrarEquipos('Microfútbol Masculino')" class="filtro-btn px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-midnight text-slate-300 border border-slate-700 hover:border-amber-400/50 transition-all" data-cat="Microfútbol Masculino">
+                        Micro Masculino (<span id="count-microm">0</span>)
+                    </button>
+                    <button type="button" onclick="filtrarEquipos('Microfútbol Femenino')" class="filtro-btn px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-midnight text-slate-300 border border-slate-700 hover:border-amber-400/50 transition-all" data-cat="Microfútbol Femenino">
+                        Micro Femenino (<span id="count-microf">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <div class="gala-card rounded-3xl overflow-hidden border border-amber-500/25">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-midnight text-amber-300 text-xs font-extrabold uppercase tracking-wider border-b border-amber-500/25">
+                                <th class="py-4 px-5">#</th>
+                                <th class="py-4 px-5">Equipo</th>
+                                <th class="py-4 px-5">Categoría</th>
+                                <th class="py-4 px-5">Capitán / Contacto</th>
+                                <th class="py-4 px-5">Ciudad / Barrio</th>
+                                <th class="py-4 px-5">Estado de Inscripción</th>
+                                <th id="col-accion-header" class="py-4 px-5 text-center hidden">Acción Dueño</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-equipos-body" class="divide-y divide-slate-800/80 text-sm">
+                            <!-- Filas generadas dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="empty-state" class="hidden py-14 text-center px-4">
+                    <img data-slot="balonGolty" alt="Balón" class="w-12 h-12 mx-auto mb-3 rounded-full object-cover opacity-60">
+                    <p class="text-slate-400 font-medium">Aún no hay equipos inscritos en esta categoría. Sé el primero en registrar tu club.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- TIRA DE LUCES NAVIDEÑAS ANTES DEL FOOTER -->
+    <div class="string-lights-bar lights-target max-w-7xl mx-auto" data-bulbs="24" aria-hidden="true"></div>
+
+    <!-- FOOTER NOCTURNO DE GALA -->
+    <footer class="bg-obsidian border-t border-amber-500/20 pt-14 pb-10 px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-slate-800/90">
+            <div>
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-11 h-11 rounded-xl bg-midnight border border-amber-400/50 p-1 flex items-center justify-center overflow-hidden">
+                        <img data-slot="trofeoCopa" alt="Trofeo Copa Navisoccer 2028" class="w-full h-full object-cover rounded-lg">
+                    </div>
+                    <span class="font-display font-bold text-2xl tracking-wider text-white">COPA NAVI<span class="gold-metallic-text">SOCCER</span> <span class="text-crimson">2028</span></span>
+                </div>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    El certamen deportivo navideño de mayor prestigio. Noches de fútbol, competencia leal y espíritu festivo bajo los reflectores.
+                </p>
+            </div>
+
+            <div>
+                <h4 class="font-display font-bold text-amber-300 uppercase tracking-widest text-sm mb-4">Categorías Oficiales</h4>
+                <ul class="space-y-2.5 text-sm text-slate-400">
+                    <li class="flex items-center gap-2.5"><img data-slot="balonGolty" alt="Balón" class="w-4 h-4 rounded-full object-cover"> Fútbol (11 vs 11)</li>
+                    <li class="flex items-center gap-2.5"><img data-slot="balonGolty" alt="Balón" class="w-4 h-4 rounded-full object-cover"> Microfútbol Masculino</li>
+                    <li class="flex items-center gap-2.5"><img data-slot="balonGolty" alt="Balón" class="w-4 h-4 rounded-full object-cover"> Microfútbol Femenino</li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-display font-bold text-amber-300 uppercase tracking-widest text-sm mb-4">Información General</h4>
+                <ul class="space-y-2.5 text-sm text-slate-400">
+                    <li class="flex items-center gap-2.5"><img data-slot="trofeoCopa" alt="Trofeo" class="w-4 h-4 rounded object-cover"> Inscripción: $100.000 COP (Al iniciar torneo)</li>
+                    <li class="flex items-center gap-2.5"><i class="fa-brands fa-whatsapp text-amber-400"></i> Contacto Organización: +57 300 000 2028</li>
+                    <li class="flex items-center gap-2.5"><i class="fa-solid fa-location-dot text-crimson"></i> Sede Oficial COPA NAVISOCCER 2028</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+            <p>© 2028 COPA NAVISOCCER. Todos los derechos reservados.</p>
+            <div class="flex items-center gap-4">
+                <span class="text-amber-400/80 font-semibold uppercase tracking-widest">Edición Especial Navidad 2028</span>
+                <button id="toggle-owner-btn" type="button" class="text-slate-600 hover:text-amber-400 transition-colors underline text-[11px]">
+                    Modo Dueño
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL DE CONFIRMACIÓN DE INSCRIPCIÓN -->
+    <div id="modal-confirmacion" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="bg-gradient-to-b from-midnight to-obsidian border border-amber-400/60 rounded-3xl max-w-md w-full p-8 text-center shadow-[0_0_50px_rgba(245,158,11,0.2)] relative">
+            <div class="w-20 h-20 mx-auto mb-5 rounded-2xl bg-obsidian/90 border border-amber-400/60 p-1.5 flex items-center justify-center shadow-[0_6px_16px_rgba(245,158,11,0.4)] overflow-hidden">
+                <img data-slot="trofeoCopa" alt="Trofeo oficial confirmado" class="w-full h-full object-cover rounded-xl">
+            </div>
+
+            <h3 class="font-cinzel font-black text-2xl text-white mb-2">Cupo Oficial Reservado</h3>
+            <p id="modal-mensaje" class="text-slate-300 text-sm leading-relaxed mb-5">
+                Tu equipo ha sido pre-inscrito exitosamente en la <strong class="text-amber-300">COPA NAVISOCCER 2028</strong>.
+            </p>
+            <div class="bg-obsidian/90 border border-amber-500/30 rounded-xl p-4 mb-6 text-xs text-slate-300">
+                Recuerda: El pago de <strong class="text-amber-300">$100.000 COP</strong> se realizará únicamente <strong class="text-white">cuando empiece el torneo</strong>.
+            </div>
+            <button type="button" onclick="cerrarModal()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-300 text-obsidian font-display font-bold text-sm uppercase tracking-widest shadow-lg transition-all">
+                Ver Mi Equipo en la Tabla
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN PARA ELIMINAR REGISTRO (SOLO DUEÑO) -->
+    <div id="modal-eliminar" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="bg-midnight border border-slate-700 rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-crimson/20 border border-crimson/50 text-crimson flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white uppercase tracking-wide mb-2">Retirar Equipo</h3>
+            <p class="text-slate-400 text-sm mb-6">¿Confirmas que deseas eliminar este equipo de la lista oficial de pre-inscritos?</p>
+            <div class="flex gap-3">
+                <button type="button" onclick="cerrarModalEliminar()" class="flex-1 py-3 rounded-xl bg-slateDark hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-colors">
+                    Cancelar
+                </button>
+                <button type="button" id="btn-confirmar-eliminar" class="flex-1 py-3 rounded-xl bg-crimson hover:bg-red-500 text-white font-bold text-sm transition-colors">
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. MAPA DE IMÁGENES DEL TORNEO (9 SLOTS)
+        // ==========================================
+        const SLOT_CONFIG = [
+            {
+                key: 'balonGolty',
+                label: '1. Balón Golty Latir',
+                badge: 'Balón Oficial',
+                fallback: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="b" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#1E293B"/></radialGradient></defs><circle cx="60" cy="60" r="54" fill="url(#b)" stroke="#F59E0B" stroke-width="3"/><polygon points="60,32 85,50 75,80 45,80 35,50" fill="#DC2626" stroke="#FDE68A" stroke-width="2.5"/><text x="60" y="65" text-anchor="middle" fill="#FEF3C7" font-family="Arial,sans-serif" font-weight="bold" font-size="11">LATIR</text></svg>`)
+            },
+            {
+                key: 'trineoRenos',
+                label: '2. Papá Noel en Trineo con Renos',
+                badge: 'Trineo Animado',
+                fallback: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 160"><path d="M55 118 L145 118 C160 118, 168 106, 160 98" stroke="#FBBF24" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M72 72 L136 72 L126 106 L82 106 Z" fill="#DC2626" stroke="#FDE68A" stroke-width="2"/><circle cx="106" cy="56" r="10" fill="#FEF3C7"/><path d="M94 52 L118 52 L106 34 Z" fill="#DC2626"/><path d="M160 98 Q 255 88, 365 66" stroke="#F59E0B" stroke-width="1.8" fill="none"/><g fill="#F59E0B" stroke="#FDE68A" stroke-width="1.2"><ellipse cx="250" cy="80" rx="20" ry="10"/><path d="M265 74 L276 56 M269 60 L263 52 M274 58 L282 52"/><ellipse cx="350" cy="64" rx="20" ry="10"/><path d="M365 58 L376 40 M369 44 L363 36 M374 42 L382 36"/><circle cx="371" cy="63" r="4" fill="#EF4444"/></g></svg>`)
+            },
+            {
+                key: 'categoriaFutbol',
+                label: '3. Categoría Fútbol',
+                badge: 'Fútbol 11v11',
+                fallback: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#1E293B"/></linearGradient></defs><rect width="800" height="500" fill="url(#g1)"/><circle cx="400" cy="250" r="110" fill="none" stroke="#F59E0B" stroke-opacity="0.35" stroke-width="4"/><line x1="400" y1="40" x2="400" y2="460" stroke="#F59E0B" stroke-opacity="0.25" stroke-width="3"/><rect x="80" y="60" width="640" height="380" rx="12" fill="none" stroke="#F59E0B" stroke-opacity="0.3" stroke-width="3"/><text x="400" y="245" text-anchor="middle" fill="#FDE68A" font-family="Arial,sans-serif" font-weight="900" font-size="48">FÚTBOL 11 VS 11</text><text x="400" y="290" text-anchor="middle" fill="#94A3B8" font-family="Arial,sans-serif" font-weight="700" font-size="22">COPA NAVISOCCER 2028</text></svg>`)
+            },
+            {
+                key: 'categoriaMicroMasc',
+                label: '4. Categoría Microfútbol Masculino',
+                badge: 'Micro Masculino',
+                fallback: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="100%" stop-color="#450A0A"/></linearGradient></defs><rect width="800" height="500" fill="url(#g2)"/><polygon points="400,85 570,250 400,415 230,250" fill="none" stroke="#F59E0B" stroke-opacity="0.4" stroke-width="4"/><text x="400" y="242" text-anchor="middle" fill="#FEF3C7" font-family="Arial,sans-serif" font-weight="900" font-size="42">MICROFÚTBOL MASCULINO</text><text x="400" y="288" text-anchor="middle" fill="#FCA5A5" font-family="Arial,sans-serif" font-weight="700" font-size="22">NOCHES DE GALA • 2028</text></svg>`)
+            },
+            {
+                key: 'categoriaMicroFem',
+                label: '5. Categoría Microfútbol Femenino',
+                badge: 'Micro Femenino',
+                fallback: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#31102F"/></linearGradient></defs><rect width="800" height="500" fill="url(#g3)"/><circle cx="400" cy="250" r="135" fill="none" stroke="#F59E0B" stroke-opacity="0.38" stroke-width="4"/><text x="400" y="242" text-anchor="middle" fill="#FDE68A" font-family="Arial,sans-serif" font-weight="900" font-size="42">MICROFÚTBOL FEMENINO</text><text x="400" y="288" text-anchor="middle" fill="#E2E8F0" font-family="Arial,sans-serif" font-weight="700" font-size="22">DIVISIÓN OFICIAL • 2028</text></svg>`)
+            },
+            {
+                key: 'trofeoCopa',
+                label: '6. Trofeo / Copa',
+                badge: 'Trofeo Dorado',
+                fallback: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF3C7"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#92400E"/></linearGradient></defs><rect width="120" height="120" rx="20" fill="#0F172A"/><path d="M36 26 H84 V52 C84 67 73 76 60 76 C47 76 36 67 36 52 Z" fill="url(#t)"/><path d="M36 34 H22 C22 50 29 57 36 58 M84 34 H98 C98 50 91 57 84 58" stroke="#FBBF24" stroke-width="4" fill="none"/><rect x="54" y="76" width="12" height="14" fill="url(#t)"/><rect x="40" y="90" width="40" height="10" rx="3" fill="url(#t)"/></svg>`)
+            },
+            {
+                key: 'fondoHero',
+                label: '7. Fondo Principal Hero',
+                badge: 'Fondo Hero',
+                fallback: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><defs><radialGradient id="bg1" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#090D16"/></radialGradient></defs><rect width="1600" height="900" fill="url(#bg1)"/><circle cx="320" cy="220" r="180" fill="#F59E0B" fill-opacity="0.08"/><circle cx="1280" cy="260" r="220" fill="#DC2626" fill-opacity="0.09"/></svg>`)
+            },
+            {
+                key: 'fondoSeccion2',
+                label: '8. Fondo Categorías y Costos',
+                badge: 'Fondo Sección 2',
+                fallback: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#0B1120"/><circle cx="800" cy="450" r="340" fill="none" stroke="#F59E0B" stroke-opacity="0.08" stroke-width="2"/><circle cx="800" cy="450" r="220" fill="none" stroke="#DC2626" stroke-opacity="0.08" stroke-width="2"/></svg>`)
+            },
+            {
+                key: 'fondoSeccion3',
+                label: '9. Fondo Inscripción y Equipos',
+                badge: 'Fondo Sección 3',
+                fallback: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#090D16"/><circle cx="420" cy="520" r="260" fill="#F59E0B" fill-opacity="0.06"/><circle cx="1180" cy="360" r="240" fill="#DC2626" fill-opacity="0.07"/></svg>`)
+            }
+        ];
+
+        // Imagen de Santa y su trineo de renos navideños configurada en trineoRenos
+        const IMAGENES_TORNEO = {
+            balonGolty: '',
+            trineoRenos: 'Santa y su trineo de renos navideños_3.png',
+            categoriaFutbol: '',
+            categoriaMicroMasc: '',
+            categoriaMicroFem: '',
+            trofeoCopa: '',
+            fondoHero: '',
+            fondoSeccion2: '',
+            fondoSeccion3: ''
+        };
+
+        const MEDIA_STORAGE_KEY = 'copa_navisoccer_2028_media_v1';
+        let uploadedMediaMap = {};
+        try {
+            uploadedMediaMap = JSON.parse(localStorage.getItem(MEDIA_STORAGE_KEY)) || {};
+        } catch (err) {
+            uploadedMediaMap = {};
+        }
+
+        function getSlotSrc(key) {
+            const cfg = SLOT_CONFIG.find(s => s.key === key);
+            return uploadedMediaMap[key] || (IMAGENES_TORNEO[key] && IMAGENES_TORNEO[key].trim()) || (cfg ? cfg.fallback : '');
+        }
+
+        function applyAllImages() {
+            SLOT_CONFIG.forEach(cfg => {
+                const src = getSlotSrc(cfg.key);
+                document.querySelectorAll(`img[data-slot="${cfg.key}"]`).forEach(img => {
+                    img.onerror = function() {
+                        this.onerror = null;
+                        this.src = cfg.fallback;
+                    };
+                    img.src = src;
+                });
+            });
+        }
+
+        // ==========================================
+        // 2. TIRAS DE LUCES NAVIDEÑAS INTERACTIVAS
+        // ==========================================
+        const BULB_COLORS = ['bulb-red', 'bulb-gold', 'bulb-cyan', 'bulb-warm'];
+        let lightsOn = true;
+
+        function buildStringLights() {
+            document.querySelectorAll('.string-lights-bar').forEach(bar => {
+                const count = parseInt(bar.dataset.bulbs || '22', 10);
+                bar.innerHTML = '';
+                for (let i = 0; i < count; i++) {
+                    const socket = document.createElement('div');
+                    const colorClass = BULB_COLORS[i % BULB_COLORS.length];
+                    socket.className = `bulb-socket ${colorClass}`;
+                    socket.style.animationDelay = `${(i * 0.14) % 3}s`;
+
+                    const cap = document.createElement('div');
+                    cap.className = 'bulb-cap';
+
+                    const glass = document.createElement('div');
+                    glass.className = 'bulb-glass';
+                    glass.style.animationDelay = `${(i * 0.22) % 2.2}s`;
+
+                    socket.appendChild(cap);
+                    socket.appendChild(glass);
+                    bar.appendChild(socket);
+                }
+            });
+        }
+
+        function setLightsState(enabled) {
+            lightsOn = enabled;
+            document.querySelectorAll('.string-lights-bar').forEach(bar => {
+                bar.classList.toggle('lights-off', !lightsOn);
+            });
+            const btn = document.getElementById('toggle-lights-btn');
+            const label = document.getElementById('lights-label');
+            btn.setAttribute('aria-pressed', String(lightsOn));
+            if (label) {
+                label.textContent = lightsOn ? 'Luces: ON' : 'Luces: OFF';
+            }
+            btn.classList.toggle('text-amber-300', lightsOn);
+            btn.classList.toggle('text-slate-400', !lightsOn);
+        }
+
+        buildStringLights();
+        setLightsState(true);
+
+        document.getElementById('toggle-lights-btn').addEventListener('click', () => {
+            setLightsState(!lightsOn);
+        });
+
+        // ==========================================
+        // 3. NIEVE INTERACTIVA (#snow-canvas)
+        // ==========================================
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        let snowActive = true;
+        let snowRafId = null;
+
+        const snowflakes = [];
+        const maxFlakes = 120;
+
+        for (let i = 0; i < maxFlakes; i++) {
+            const depth = Math.random();
+            snowflakes.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: depth * 3.4 + 1.1,
+                d: Math.random() * maxFlakes,
+                speedY: depth * 1.45 + 0.55,
+                speedX: (Math.random() - 0.5) * 0.6,
+                opacity: depth * 0.65 + 0.3
+            });
+        }
+
+        let angle = 0;
+        function drawSnow() {
+            ctx.clearRect(0, 0, width, height);
+            if (!snowActive) {
+                snowRafId = null;
+                return;
+            }
+
+            for (let i = 0; i < maxFlakes; i++) {
+                const f = snowflakes[i];
+                ctx.save();
+                ctx.beginPath();
+                const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+                grad.addColorStop(0, `rgba(255, 255, 255, ${f.opacity})`);
+                grad.addColorStop(0.65, `rgba(254, 243, 199, ${f.opacity * 0.7})`);
+                grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = grad;
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            angle += 0.01;
+            for (let i = 0; i < maxFlakes; i++) {
+                const f = snowflakes[i];
+                f.y += f.speedY;
+                f.x += Math.sin(angle + f.d) * 0.6 + f.speedX;
+
+                if (f.y > height + 6) {
+                    f.y = -6;
+                    f.x = Math.random() * width;
+                }
+                if (f.x > width + 6) f.x = -6;
+                if (f.x < -6) f.x = width + 6;
+            }
+
+            snowRafId = requestAnimationFrame(drawSnow);
+        }
+
+        function setSnowState(enabled) {
+            snowActive = enabled;
+            const btn = document.getElementById('toggle-snow-btn');
+            const label = document.getElementById('snow-label');
+            btn.setAttribute('aria-pressed', String(snowActive));
+            if (label) {
+                label.textContent = snowActive ? 'Nieve: ON' : 'Nieve: OFF';
+            }
+            btn.classList.toggle('text-sky-300', snowActive);
+            btn.classList.toggle('text-slate-400', !snowActive);
+
+            if (snowActive) {
+                if (!snowRafId) drawSnow();
+            } else {
+                if (snowRafId) {
+                    cancelAnimationFrame(snowRafId);
+                    snowRafId = null;
+                }
+                ctx.clearRect(0, 0, width, height);
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        document.getElementById('toggle-snow-btn').addEventListener('click', () => {
+            setSnowState(!snowActive);
+        });
+
+        setSnowState(true);
+
+        // ==========================================
+        // 4. GESTIÓN DE EQUIPOS PRE-INSCRITOS (SOLO DUEÑO PUEDE BORRAR)
+        // ==========================================
+        const STORAGE_KEY = 'copa_navisoccer_2028_gala_v1';
+        const OWNER_SESSION_KEY = 'copa_navisoccer_2028_owner_auth';
+        const CLAVE_DUENO = 'navisoccer2028'; // Cambia esta clave si deseas otra
+
+        let isOwner = sessionStorage.getItem(OWNER_SESSION_KEY) === 'true';
+
+        const equiposIniciales = [
+            {
+                id: 201,
+                nombre: 'Atlético Estrella Polar',
+                categoria: 'Fútbol',
+                capitan: 'Carlos Mendoza',
+                telefono: '310 456 7890',
+                origen: 'Zona Norte',
+                estadoPago: 'Cupo Separado ($100.000 al iniciar)'
+            },
+            {
+                id: 202,
+                nombre: 'Real Galáctico Futsal',
+                categoria: 'Microfútbol Masculino',
+                capitan: 'Andrés Felipe Ruiz',
+                telefono: '315 987 6543',
+                origen: 'Barrio El Estadio',
+                estadoPago: 'Cupo Separado ($100.000 al iniciar)'
+            },
+            {
+                id: 203,
+                nombre: 'Imperial Femenino FC',
+                categoria: 'Microfútbol Femenino',
+                capitan: 'Laura Sofía Gómez',
+                telefono: '320 333 2211',
+                origen: 'Sector Centro',
+                estadoPago: 'Cupo Separado ($100.000 al iniciar)'
+            }
+        ];
+
+        let equipos = null;
+        try {
+            equipos = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        } catch (err) {
+            equipos = null;
+        }
+
+        if (!equipos || equipos.length === 0) {
+            equipos = equiposIniciales;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(equipos));
+            } catch (err) {}
+        }
+
+        let filtroActual = 'Todas';
+        let idAEliminar = null;
+
+        function actualizarEstadoDueñoUI() {
+            const headerAccion = document.getElementById('col-accion-header');
+            const btnOwner = document.getElementById('toggle-owner-btn');
+            if (headerAccion) {
+                headerAccion.classList.toggle('hidden', !isOwner);
+            }
+            if (btnOwner) {
+                btnOwner.textContent = isOwner ? 'Salir Modo Dueño' : 'Modo Dueño';
+                btnOwner.classList.toggle('text-amber-400', isOwner);
+                btnOwner.classList.toggle('text-slate-600', !isOwner);
+            }
+        }
+
+        document.getElementById('toggle-owner-btn').addEventListener('click', () => {
+            if (isOwner) {
+                isOwner = false;
+                sessionStorage.removeItem(OWNER_SESSION_KEY);
+                actualizarEstadoDueñoUI();
+                renderizarTabla();
+                return;
+            }
+            const claveIngresada = prompt('Ingresa la clave de dueño para habilitar el borrado de equipos:');
+            if (claveIngresada === null) return;
+            if (claveIngresada === CLAVE_DUENO) {
+                isOwner = true;
+                sessionStorage.setItem(OWNER_SESSION_KEY, 'true');
+                actualizarEstadoDueñoUI();
+                renderizarTabla();
+            } else {
+                alert('Clave incorrecta. Solo el dueño de la página puede borrar equipos.');
+            }
+        });
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function actualizarContadores() {
+            document.getElementById('nav-badge-count').textContent = equipos.length;
+            document.getElementById('count-todas').textContent = equipos.length;
+            document.getElementById('count-futbol').textContent = equipos.filter(e => e.categoria === 'Fútbol').length;
+            document.getElementById('count-microm').textContent = equipos.filter(e => e.categoria === 'Microfútbol Masculino').length;
+            document.getElementById('count-microf').textContent = equipos.filter(e => e.categoria === 'Microfútbol Femenino').length;
+        }
+
+        function obtenerBadgeCategoria(cat) {
+            const ballSrc = getSlotSrc('balonGolty');
+            const trophySrc = getSlotSrc('trofeoCopa');
+            if (cat === 'Fútbol') {
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/35"><img src="${ballSrc}" alt="Balón" class="w-4 h-4 rounded-full object-cover"> Fútbol</span>`;
+            } else if (cat === 'Microfútbol Masculino') {
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-crimson/20 text-red-300 border border-crimson/40"><img src="${ballSrc}" alt="Balón" class="w-4 h-4 rounded-full object-cover"> Micro Masculino</span>`;
+            } else {
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-slate-700/60 text-amber-200 border border-amber-300/30"><img src="${trophySrc}" alt="Trofeo" class="w-4 h-4 rounded object-cover"> Micro Femenino</span>`;
+            }
+        }
+
+        function renderizarTabla() {
+            actualizarEstadoDueñoUI();
+            const tbody = document.getElementById('tabla-equipos-body');
+            const emptyState = document.getElementById('empty-state');
+            tbody.innerHTML = '';
+
+            const filtrados = filtroActual === 'Todas'
+                ? equipos
+                : equipos.filter(e => e.categoria === filtroActual);
+
+            actualizarContadores();
+
+            if (filtrados.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtrados.forEach((eq, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slateDark/50 transition-colors';
+                const celdaAccionOwner = isOwner
+                    ? `<td class="py-4 px-5 text-center">
+                        <button type="button" onclick="solicitarEliminar(${eq.id})" title="Eliminar registro (Dueño)" class="p-2 rounded-lg text-slate-400 hover:text-crimson hover:bg-crimson/10 transition-colors">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>`
+                    : '';
+
+                tr.innerHTML = `
+                    <td class="py-4 px-5 font-display font-bold text-amber-400 text-base">${index + 1}</td>
+                    <td class="py-4 px-5">
+                        <div class="font-display font-bold text-white text-base tracking-wide uppercase">${escapeHtml(eq.nombre)}</div>
+                    </td>
+                    <td class="py-4 px-5">${obtenerBadgeCategoria(eq.categoria)}</td>
+                    <td class="py-4 px-5">
+                        <div class="text-slate-200 font-semibold">${escapeHtml(eq.capitan)}</div>
+                        <div class="text-xs text-slate-400 mt-0.5"><i class="fa-brands fa-whatsapp text-amber-400 mr-1"></i>${escapeHtml(eq.telefono)}</div>
+                    </td>
+                    <td class="py-4 px-5 text-slate-300 text-xs sm:text-sm">
+                        <i class="fa-solid fa-location-dot text-crimson mr-1.5"></i>${escapeHtml(eq.origen || 'No especificado')}
+                    </td>
+                    <td class="py-4 px-5">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-obsidian text-amber-200 border border-amber-500/30">
+                            <i class="fa-regular fa-clock text-amber-400"></i> ${escapeHtml(eq.estadoPago)}
+                        </span>
+                    </td>
+                    ${celdaAccionOwner}
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filtrarEquipos(categoria) {
+            filtroActual = categoria;
+            document.querySelectorAll('.filtro-btn').forEach(btn => {
+                if (btn.dataset.cat === categoria) {
+                    btn.className = 'filtro-btn active px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-crimson text-white border border-amber-400/50 shadow-md transition-all';
+                } else {
+                    btn.className = 'filtro-btn px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-midnight text-slate-300 border border-slate-700 hover:border-amber-400/50 transition-all';
+                }
+            });
+            renderizarTabla();
+        }
+
+        function seleccionarCategoria(categoria) {
+            const select = document.getElementById('categoriaEquipo');
+            select.value = categoria;
+            document.getElementById('inscripcion').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => {
+                document.getElementById('nombreEquipo').focus();
+            }, 600);
+        }
+
+        document.getElementById('registro-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const nombre = document.getElementById('nombreEquipo').value.trim();
+            const categoria = document.getElementById('categoriaEquipo').value;
+            const capitan = document.getElementById('nombreCapitan').value.trim();
+            const telefono = document.getElementById('telefonoEquipo').value.trim();
+            const origen = document.getElementById('origenEquipo').value.trim();
+
+            const nuevoEquipo = {
+                id: Date.now(),
+                nombre,
+                categoria,
+                capitan,
+                telefono,
+                origen,
+                estadoPago: 'Cupo Separado ($100.000 al iniciar)'
+            };
+
+            equipos.unshift(nuevoEquipo);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(equipos));
+            } catch (err) {}
+
+            document.getElementById('modal-mensaje').innerHTML = `
+                El equipo <strong class="text-amber-300 uppercase">${escapeHtml(nombre)}</strong> quedó registrado oficialmente en la categoría <strong class="text-white">${escapeHtml(categoria)}</strong> para la <strong class="text-amber-300">COPA NAVISOCCER 2028</strong>.
+            `;
+            const modal = document.getElementById('modal-confirmacion');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            this.reset();
+            renderizarTabla();
+        });
+
+        function cerrarModal() {
+            const modal = document.getElementById('modal-confirmacion');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('equipos-registrados').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function solicitarEliminar(id) {
+            if (!isOwner) return;
+            idAEliminar = id;
+            const modal = document.getElementById('modal-eliminar');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function cerrarModalEliminar() {
+            idAEliminar = null;
+            const modal = document.getElementById('modal-eliminar');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('btn-confirmar-eliminar').addEventListener('click', () => {
+            if (!isOwner || idAEliminar === null) return;
+            equipos = equipos.filter(eq => eq.id !== idAEliminar);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(equipos));
+            } catch (err) {}
+            renderizarTabla();
+            cerrarModalEliminar();
+        });
+
+        // Inicialización final
+        applyAllImages();
+        renderizarTabla();
+    </script>
+</body>
+</html>
